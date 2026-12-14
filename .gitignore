@@ -1,0 +1,5 @@
+# Downloads, bundle extracts, mirror archives
+work/
+*.tar
+*.vsix
+__pycache__/

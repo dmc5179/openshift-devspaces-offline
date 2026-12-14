@@ -1,0 +1,20 @@
+---
+# Merge patch for the CheCluster: enable the Operator-managed Open VSX registry
+# (Dev Spaces 3.31+). Apply with:
+#   oc patch checluster devspaces -n openshift-devspaces --type merge \
+#     --patch-file deploy/devspaces/checluster-openvsx-patch.yaml
+spec:
+  components:
+    openVSXRegistry:
+      # credentialsSecretName: openvsx-credentials   # optional; create the Secret first
+      enable: true            # false DELETES the registry, including the database PVC
+      server:
+        pvc:
+          claimSize: 10Gi     # default 3Gi; size for the .vsix set and kept versions
+      database:
+        pvc:
+          claimSize: 2Gi      # default 1Gi
+      extensionAutoUpdate:
+        enable: false         # the update CronJob calls open-vsx.org
+  devEnvironments:
+    startTimeoutSeconds: 600  # slower first pulls from the mirror registry

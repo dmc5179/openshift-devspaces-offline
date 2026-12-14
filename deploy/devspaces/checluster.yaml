@@ -1,0 +1,32 @@
+---
+# Full CheCluster for a new air-gapped install (for example from GitOps).
+apiVersion: org.eclipse.che/v2
+kind: CheCluster
+metadata:
+  name: devspaces
+  namespace: openshift-devspaces
+spec:
+  components:
+    cheServer:
+      debug: false
+      logLevel: INFO
+    metrics:
+      enable: true
+    openVSXRegistry:
+      enable: true
+      server:
+        pvc:
+          claimSize: 10Gi
+      database:
+        pvc:
+          claimSize: 2Gi
+      extensionAutoUpdate:
+        enable: false
+  devEnvironments:
+    startTimeoutSeconds: 600
+    defaultEditor: che-incubator/che-code/latest
+    defaultNamespace:
+      autoProvision: true
+      template: <username>-devspaces
+    storage:
+      pvcStrategy: per-user

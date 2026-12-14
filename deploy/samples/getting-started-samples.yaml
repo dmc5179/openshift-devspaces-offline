@@ -1,0 +1,26 @@
+---
+# Optional: replace the dashboard's built-in samples with your own stacks.
+# Each url must point at a Git repository on an internal Git server, and its
+# devfile must only use images available in the mirror registry.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: getting-started-samples
+  namespace: openshift-devspaces
+  labels:
+    app.kubernetes.io/part-of: che.eclipse.org
+    app.kubernetes.io/component: getting-started-samples
+data:
+  samples.json: |
+    [
+      {
+        "displayName": "Quarkus REST API (internal)",
+        "description": "Quarkus starter from the internal Git server",
+        "tags": ["java", "quarkus"],
+        "url": "https://git.example.internal/devspaces-samples/quarkus-quickstarts",
+        "icon": {
+          "base64data": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=",
+          "mediatype": "image/svg+xml"
+        }
+      }
+    ]

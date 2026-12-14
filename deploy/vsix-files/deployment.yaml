@@ -1,0 +1,59 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vsix-files
+  namespace: devspaces-vsix
+  labels:
+    app: vsix-files
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vsix-files
+  template:
+    metadata:
+      labels:
+        app: vsix-files
+    spec:
+      containers:
+        - name: httpd
+          # Replaced by kustomization.yaml `images:`; pin by digest. The cluster's
+          # ImageDigestMirrorSet redirects the pull to the mirror registry.
+          image: devspaces-vsix-bundle
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /vsix/manifest.csv
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /vsix/manifest.csv
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /run/httpd
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: run
+          emptyDir: {}

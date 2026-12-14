@@ -1,0 +1,62 @@
+# Small UBI httpd image that serves an approved set of .vsix files inside the
+# air-gapped cluster, so the Dev Spaces managed Open VSX publishing Job (or the
+# ovsx CLI) can fetch them by URL.
+#
+# Build context: the resolver output directory (vsix/, manifest.csv,
+# skipped.csv, SHA256SUMS, urls.txt). See build.sh.
+#
+# Base: ubi9/ubi-minimal + the RHEL httpd package (much smaller than
+# ubi9/httpd-24). Runs as any UID in group 0, listens on 8080, logs to stdout,
+# so it works under the OpenShift restricted-v2 SCC.
+
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
+
+ARG BUNDLE_DATE
+ARG DEVSPACES_VERSION=3.31
+ARG VSCODE_ENGINE
+
+LABEL name="devspaces-vsix-bundle" \
+      summary="Approved VS Code extensions (.vsix) for an air-gapped Dev Spaces Open VSX registry" \
+      description="Static HTTP server for curated .vsix files resolved from open-vsx.org" \
+      io.k8s.display-name="Dev Spaces .vsix bundle" \
+      io.openshift.expose-services="8080:http" \
+      devspaces.version="${DEVSPACES_VERSION}" \
+      vscode.engine="${VSCODE_ENGINE}" \
+      bundle.date="${BUNDLE_DATE}"
+
+RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 \
+      --disablerepo="*" --enablerepo="ubi-9-baseos-rpms" --enablerepo="ubi-9-appstream-rpms" \
+      httpd-core \
+ && microdnf clean all \
+ && rm -f /etc/httpd/conf.d/welcome.conf /etc/httpd/conf.d/userdir.conf \
+ && sed -i -e 's/^Listen 80$/Listen 8080/' \
+           -e 's#^ErrorLog .*#ErrorLog /dev/stderr#' \
+           -e 's#^\(\s*\)CustomLog .*#\1CustomLog /dev/stdout combined#' \
+           /etc/httpd/conf/httpd.conf \
+ && echo 'PidFile /tmp/httpd.pid' >> /etc/httpd/conf/httpd.conf \
+ && chgrp -R 0 /run/httpd /var/log/httpd \
+ && chmod -R g=u /run/httpd /var/log/httpd
+
+# .vsix files are zips: serve them as-is (no gzip re-encoding, which breaks
+# installs per the Dev Spaces docs), with a MIME type, and allow directory
+# listing so operators can browse what's in the bundle.
+COPY <<'EOF' /etc/httpd/conf.d/vsix.conf
+ServerName vsix-files
+AddType application/vsix .vsix
+<Directory "/var/www/html/vsix">
+    Options +Indexes
+    IndexOptions FancyIndexing NameWidth=* SuppressDescription
+    SetEnv no-gzip 1
+</Directory>
+EOF
+
+COPY vsix/ /var/www/html/vsix/
+COPY manifest.csv skipped.csv SHA256SUMS urls.txt /var/www/html/vsix/
+
+# Permissions are set in the build context by build.sh (a chmod here would
+# duplicate every .vsix into a new layer). Fail the build on corruption.
+RUN cd /var/www/html && sha256sum --quiet -c vsix/SHA256SUMS
+
+USER 1001
+EXPOSE 8080
+CMD ["/usr/sbin/httpd", "-DFOREGROUND"]

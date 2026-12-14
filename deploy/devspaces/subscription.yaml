@@ -1,0 +1,19 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-devspaces
+---
+# The CatalogSource name comes from the oc-mirror output in
+# working-dir/cluster-resources/ (cs-redhat-operator-index-v4-<minor> by default).
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: devspaces
+  namespace: openshift-operators
+spec:
+  channel: stable
+  installPlanApproval: Manual
+  name: devspaces
+  source: cs-redhat-operator-index-v4-22
+  sourceNamespace: openshift-marketplace

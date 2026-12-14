@@ -1,0 +1,13 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vsix-files
+  namespace: devspaces-vsix
+spec:
+  selector:
+    app: vsix-files
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -1,0 +1,21 @@
+---
+# Only the Dev Spaces namespace (where the Open VSX publishing Job runs) may
+# fetch .vsix files. No Route: the files are never exposed outside the cluster.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-devspaces
+  namespace: devspaces-vsix
+spec:
+  podSelector:
+    matchLabels:
+      app: vsix-files
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-devspaces
+      ports:
+        - port: 8080
+          protocol: TCP

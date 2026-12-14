@@ -1,0 +1,14 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+images:
+  # Set to the image you pushed with `make vsix PUSH=1`, by digest:
+  #   kustomize edit set image devspaces-vsix-bundle=quay.io/<org>/devspaces-vsix-bundle@sha256:<digest>
+  - name: devspaces-vsix-bundle
+    newName: quay.io/example/devspaces-vsix-bundle
+    newTag: replace-me

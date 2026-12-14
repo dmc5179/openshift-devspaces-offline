@@ -1,0 +1,32 @@
+# Approved VS Code extensions for the air-gapped Dev Spaces Open VSX registry.
+#
+# One Open VSX extension ID per line: <namespace>.<name>
+# Pin a version with <namespace>.<name>@<version>; otherwise the resolver picks
+# the newest stable (non-pre-release) version that is compatible with the
+# Dev Spaces che-code VS Code engine and the target platform.
+# Dependencies and extension-pack members are added automatically and
+# recorded in manifest.csv with reason=dependency-of:<id> or reason=pack-of:<id>.
+#
+# Approval record: ticket / reviewer / date go in approvals.csv (not enforced by the script).
+
+# Java and Quarkus samples
+redhat.java
+vscjava.vscode-java-debug
+redhat.vscode-quarkus
+
+# Python sample
+ms-python.python
+ms-python.debugpy
+
+# Go sample
+golang.go
+
+# C/C++ sample (Open VSX alternative to the MS C/C++ extension)
+llvm-vs-code-extensions.vscode-clangd
+
+# Ansible sample
+redhat.ansible
+
+# General
+redhat.vscode-yaml
+redhat.vscode-xml
